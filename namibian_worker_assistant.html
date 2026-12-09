@@ -563,9 +563,10 @@ function computeMapSites() {
   NWD_DATA.forEach(r => {
     if (r.lat == null || r.lng == null) return;
     const key = r.lat + ',' + r.lng;
-    if (!groups[key]) groups[key] = { lat: r.lat, lng: r.lng, label: null, count: 0 };
+    if (!groups[key]) groups[key] = { lat: r.lat, lng: r.lng, label: null, count: 0, unnamed: 0, employers: {} };
     groups[key].count += 1;
     if (!groups[key].label && r.mine) groups[key].label = r.mine;
+    if (!r.mine) { groups[key].unnamed += 1; if (r.employer) groups[key].employers[r.employer] = true; }
   });
   return Object.values(groups)
     .map(g => ({ ...g, label: g.label || 'Unnamed site' }))
@@ -617,7 +618,7 @@ function initLeafletMap(containerId, sites) {
       weight: 1.5,
       fillOpacity: 0.6,
     }).addTo(map);
-    marker.bindPopup(`<strong>${s.label}</strong><br>${s.count} record${s.count === 1 ? '' : 's'}`);
+    marker.bindPopup(`<strong>${s.label}</strong><br>${s.count} record${s.count === 1 ? '' : 's'}${s.unnamed ? `<br><span style="font-size:12px">${s.unnamed} name no mine, only the employer ${Object.keys(s.employers).join(', ')}</span>` : ''}`);
     bounds.push([s.lat, s.lng]);
   });
   if (bounds.length === 1) {
@@ -664,7 +665,7 @@ function matchesGroup(r, g, loose) {
   const v = (r[g.field] || '').toLowerCase().trim();
   const target = g.value.toLowerCase().trim();
   if (v === target) return true;
-  if (loose && g.field === 'causeOfDeath') return v.split(';').some(part => part.trim() === target);
+  if (loose && g.field === 'causeOfDeath') return causeParts(r.causeOfDeath).includes(CAUSE_VARIANTS[target] || target);
   return false;
 }
 
@@ -739,6 +740,45 @@ function tryStats(query) {
     minTies: vals.filter(v => v === low.estateWorth).length,
     statWord: statWord[1],
   };
+}
+
+// Spelling variants people may type for group names that the database records as "Kru".
+function normalizeQuerySpelling(q) {
+  return q.replace(/\b(kroo|krou|kroomen|krooman|kruman|krumen|kroomans?|kroo-?boys?)\b/gi, 'Kru');
+}
+
+// Spelling variants that occur in the recorded causes of death (the dataset itself is left unchanged).
+const CAUSE_VARIANTS = { pneumonial: 'pneumonia', pnuemonia: 'pneumonia', gastritus: 'gastritis', bronchitus: 'bronchitis', dysentary: 'dysentery', enteritus: 'enteritis' };
+function causeParts(v) {
+  return (v || '').toLowerCase().split(/;|\band\b/).map(p => p.trim().replace(/\s+/g, ' ')).filter(Boolean).map(p => CAUSE_VARIANTS[p] || p);
+}
+
+// Ethnic-group labels that are also the adjective of a country of origin. The database
+// records both fields separately, so counts differ ("Liberian" 2 vs country Liberia 96).
+const DEMONYM_COUNTRY = { Cameroonian: 'Cameroon', Italian: 'Italy', Liberian: 'Liberia', Spanish: 'Spain', Togolese: 'Togo' };
+function demonymNote(groups) {
+  const g = groups.find(x => x.field === 'ethnicGroup' && DEMONYM_COUNTRY[x.value]);
+  if (!g || groups.some(x => x.field === 'country')) return '';
+  const country = DEMONYM_COUNTRY[g.value];
+  const others = groups.filter(x => x.field !== 'ethnicGroup');
+  const n = filterByGroups(others.concat([{ field: 'country', value: country }])).length;
+  return `<p style="font-size:12.5px;color:var(--ink-soft)">Note: “${escapeHtml(g.value)}” is an ethnic-group label in this database. Country of origin is recorded separately${others.length ? ' (with your other filters)' : ''}: ${n} record${n === 1 ? '' : 's'} ${n === 1 ? 'has' : 'have'} country of origin = ${escapeHtml(country)}. The two fields are counted independently and should not be added together.</p>`;
+}
+
+// Belongings of a group, from the itemized estate/inventory field (computed over all matching records).
+function tryBelongings(query) {
+  if (!/\b(belongings?|possessions?|items?)\b/i.test(query)) return null;
+  if (/\b(chart|graph|plot)\b/i.test(query)) return null;
+  const { groups, carried } = resolveGroups(query);
+  if (!groups.length) return null;
+  const rows = filterByGroups(groups, true);
+  const withItems = rows.filter(r => r.estateItems);
+  const fromEstate = withItems.filter(r => r.hasEstateFile === 'Yes');
+  const other = withItems.filter(r => r.hasEstateFile !== 'Yes');
+  const war = other.filter(r => /\bwar\b|1914|prison|inland|taken up/i.test(r.notes || '')).length;
+  const ids = new Set(withItems.map(r => r.id));
+  const items = computeItemFrequency(r => ids.has(r.id)).slice(0, 10);
+  return { groups, carried, total: rows.length, withItems: withItems.length, fromEstate: fromEstate.length, other: other.length, war, items };
 }
 
 // "Who was attacked by soldiers?" / "Which Kru workers died of influenza?": a list of
@@ -874,6 +914,7 @@ function renderCitationBlock(citations, heading) {
 }
 
 async function handleQuery(query) {
+  query = normalizeQuerySpelling(query);
   // --- Reformat-citation request ---
   const reformatMatch = /\b(apa|mla|chicago author-date|author-date|different (citation )?format|another (citation )?format|cite (it|that|those) differently)\b/i.test(query);
   if (reformatMatch && lastCitationSet.length > 0) {
@@ -900,7 +941,7 @@ async function handleQuery(query) {
     }
     const mapId = 'map-' + Date.now();
     lastCitationSet = [datasetCitation()];
-    const siteList = mapReq.sites.map(s => `${s.label} (${s.count})`).join(', ');
+    const siteList = mapReq.sites.map(s => `${s.label} (${s.count}${s.unnamed ? `; ${s.unnamed} of these records name no mine, only the employer ${Object.keys(s.employers).join(', ') || 'unrecorded'}` : ''})`).join(', ');
     const title = mapReq.isOrigin ? 'Worker origins by country' : 'Worker locations by mine site';
     const unitWord = mapReq.isOrigin ? 'countries' : 'sites';
     const coverageWord = mapReq.isOrigin ? 'have a recorded country of origin' : 'have coordinates';
@@ -933,6 +974,26 @@ async function handleQuery(query) {
       ? `<p style="font-size:12px;color:var(--ink-soft)">Item names are approximately parsed from free-text estate inventories (quantities, pricing, and asides stripped); counts are indicative, not exact.</p>`
       : '');
     addAssistantMessage(`<p><strong>${escapeHtml(viz.label)}</strong> — computed directly from the cleaned dataset${coverageText}.</p>${chartSvg}${approxNote}${renderCitationBlock(lastCitationSet)}`);
+    return;
+  }
+
+  // --- Belongings of a group (computed in code over all matching records) ---
+  const bl = tryBelongings(query);
+  if (bl) {
+    lastGroups = bl.groups;
+    if (bl.withItems === 0) {
+      addAssistantMessage(`<p>None of the ${bl.total} records matching ${escapeHtml(groupLabel(bl.groups))} has an itemized list of belongings.</p>${carriedNote(bl.carried)}`);
+      return;
+    }
+    const li = bl.items.map(([name, n]) => `<li>${escapeHtml(name)} (${n})</li>`).join('');
+    const warText = bl.other > 0
+      ? ` In ${bl.war} of the ${bl.other} records from other files, the notes mention the First World War, imprisonment or being moved inland.`
+      : '';
+    lastCitationSet = [datasetCitation()];
+    addAssistantMessage(`<p><strong>${bl.withItems}</strong> of the ${bl.total} records matching ${escapeHtml(groupLabel(bl.groups))} have an itemized list of belongings.</p>
+      <p style="font-size:13.5px;"><strong>Where these lists come from:</strong> ${bl.fromEstate} come from estate files of workers who died, and ${bl.other} come from other files (for example administrative ADM files), where the items are what workers reported having lost or left behind, not an estate of the deceased.${warText}</p>
+      <p style="margin-bottom:2px;"><strong>Most frequent items</strong> (number of records mentioning each):</p><ul style="margin:2px 0 8px 18px;padding:0;">${li}</ul>
+      <p style="font-size:12.5px;color:var(--ink-soft)">Counted directly from every matching record (not an LLM estimate). Item names are approximately parsed from free-text inventories, so counts are indicative. Ask for a chart of belongings for a bar chart, or ask about a named person for the full list.</p>${carriedNote(bl.carried)}${renderCitationBlock(lastCitationSet)}`);
     return;
   }
 
@@ -982,10 +1043,10 @@ async function handleQuery(query) {
     const citations = shown.map(r => formatCitation(r)).filter(Boolean);
     lastGroups = ls.groups;
     lastCitationSet = citations;
-    addAssistantMessage(`<p><strong>${ls.matches.length}</strong> record${ls.matches.length === 1 ? '' : 's'} match ${escapeHtml(groupLabel(ls.groups))}${ls.groups.some(g => g.field === 'causeOfDeath') ? ' (including records that list it alongside other causes)' : ''}.${more}</p>
+    addAssistantMessage(`<p><strong>${ls.matches.length}</strong> record${ls.matches.length === 1 ? '' : 's'} match ${escapeHtml(groupLabel(ls.groups))}${ls.groups.some(g => g.field === 'causeOfDeath') ? ' (including records that list it alongside other causes or under a spelling variant)' : ''}.${more}</p>
       <p style="margin-bottom:2px;"><strong>Summary of all ${ls.matches.length}:</strong></p><ul style="margin:2px 0 8px 18px;padding:0;">${summaryLines}</ul>
       <p style="margin-bottom:2px;"><strong>Names:</strong></p><ul style="margin:2px 0 8px 18px;padding:0;font-size:13.5px;">${items}</ul>
-      <p style="font-size:12.5px;color:var(--ink-soft)">Listed and summarized directly from the cleaned dataset (not an LLM estimate).</p>${carriedNote(ls.carried)}${renderCitationBlock(citations)}`);
+      <p style="font-size:12.5px;color:var(--ink-soft)">Listed and summarized directly from the cleaned dataset (not an LLM estimate).</p>${carriedNote(ls.carried)}${demonymNote(ls.groups)}${renderCitationBlock(citations)}`);
     return;
   }
 
@@ -1002,14 +1063,14 @@ async function handleQuery(query) {
         const causeGroup = agg.groups.find(g => g.field === 'causeOfDeath');
         const combo = filterByGroups(agg.groups, true).find(r => !strictSet.has(r.id));
         const exampleText = combo ? ` (for example "${escapeHtml(combo.causeOfDeath)}")` : '';
-        text = `<strong>${agg.count}</strong> record${agg.count === 1 ? '' : 's'} match ${escapeHtml(groupLabel(agg.groups))} with ${escapeHtml(causeGroup.value)} as the only recorded cause of death. Counting records that list it alongside other causes${exampleText}, the total is <strong>${agg.looseCount}</strong>.`;
+        text = `<strong>${agg.count}</strong> record${agg.count === 1 ? '' : 's'} match ${escapeHtml(groupLabel(agg.groups))} with ${escapeHtml(causeGroup.value)} as the only recorded cause of death. Counting records that list it alongside other causes or under a spelling variant${exampleText}, the total is <strong>${agg.looseCount}</strong>.`;
       } else {
         text = `<strong>${agg.count}</strong> record${agg.count === 1 ? '' : 's'} match ${escapeHtml(groupLabel(agg.groups))}.`;
       }
     }
     lastCitationSet = [datasetCitation()];
     if (agg.groups && agg.groups.length) lastGroups = agg.groups;
-    addAssistantMessage(`<p>${text}</p>${carriedNote(agg.carried)}<p style="font-size:12.5px;color:var(--ink-soft)">This is a direct count from the cleaned dataset (not an LLM estimate).</p>${renderCitationBlock(lastCitationSet)}`);
+    addAssistantMessage(`<p>${text}</p>${carriedNote(agg.carried)}${demonymNote(agg.groups || [])}<p style="font-size:12.5px;color:var(--ink-soft)">This is a direct count from the cleaned dataset (not an LLM estimate).</p>${renderCitationBlock(lastCitationSet)}`);
     return;
   }
 
