@@ -3,214 +3,271 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>William Blakemore Lyon — Historiker &amp; Digital Humanist</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>William Blakemore Lyon — Afrikahistoriker und Digital Humanist</title>
+<meta name="description" content="William Blakemore Lyon ist Afrikahistoriker und Digital Humanist. Akademischer Mitarbeiter im Projekt „From Archives to Action“ an der Universität Freiburg; Autor von Forged in Genocide; Entwickler der Namibian Worker Database.">
 <style>
+  /* Fonts are self-hosted (fonts/ folder), so no visitor data is sent to Google. */
+  @font-face { font-family: 'Newsreader'; src: url('fonts/newsreader-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Newsreader'; src: url('fonts/newsreader-latin-wght-italic.woff2') format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Instrument Sans'; src: url('fonts/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+
   :root {
     color-scheme: light only;
-    --ink: #1a1f1a; --ink-soft: #444d40; --paper: #eee7d6; --paper-raised: #f6f1e4;
-    --line: #c9bfa4; --accent: #8a4b2e; --accent-soft: #d8c9a8; --sage: #46543f;
-    --serif: 'Source Serif 4', Georgia, serif;
-    --mono: 'IBM Plex Mono', 'Courier New', monospace;
-    --sans: 'Inter', -apple-system, sans-serif;
+    --bg: #fbf9f5;        /* warm white, close to the clay pan in the photo */
+    --band: #f1ede4;      /* pale sand band */
+    --card: #ffffff;
+    --ink: #17202e;       /* deep blue-black */
+    --soft: #4b5565;
+    --line: #d9d3c5;
+    --accent: #1f4e8c;    /* the deep blue of the sky in the photo */
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --gutter: clamp(20px, 5vw, 48px);
+    --max: 1120px;
   }
-  html { color-scheme: light only; }
+
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--ink); overflow-x: hidden; }
-  body { font-family: var(--sans); color: var(--ink); display: flex; justify-content: center; }
-  a { color: inherit; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; display: block; }
+  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-  .page { width: 100%; max-width: 900px; background: var(--paper); min-height: 100vh; box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+  .wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 14px; z-index: 10; }
+  .skip:focus { left: 8px; }
 
-  nav {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 22px 56px; border-bottom: 1px solid var(--line);
-    font-family: var(--mono); font-size: 12.5px;
+  /* Header */
+  .site-header { border-bottom: 1px solid var(--line); }
+  .bar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name lang" "nav nav"; align-items: center; gap: 6px 16px; padding-top: 18px; padding-bottom: 14px; }
+  .name { grid-area: name; font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); text-decoration: none; letter-spacing: 0.005em; }
+  .bar nav { grid-area: nav; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-size: 14.5px; }
+  .bar nav a { white-space: nowrap; }
+  .bar nav a, .lang a { color: var(--ink); text-decoration: none; }
+  .bar nav a:hover, .lang a:hover { color: var(--accent); text-decoration: underline; }
+  .lang { grid-area: lang; font-size: 14.5px; color: var(--soft); display: flex; gap: 8px; }
+  .lang a[aria-current] { font-weight: 600; text-decoration: underline; }
+  @media (min-width: 760px) {
+    .bar { grid-template-columns: auto 1fr auto; grid-template-areas: "name nav lang"; padding-top: 22px; padding-bottom: 20px; }
+    .bar nav { justify-content: flex-end; gap: 30px; font-size: 15.5px; margin-right: 34px; }
+    .lang { font-size: 15.5px; }
   }
-  nav .nav-name { letter-spacing: 0.04em; color: var(--ink); text-decoration: none; }
-  nav .nav-links a { text-decoration: none; color: var(--ink-soft); margin-left: 22px; border-bottom: 1px solid transparent; }
-  nav .nav-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-  nav .lang-toggle { margin-left: 22px; }
-  nav .lang-toggle a { margin-left: 4px; }
-  nav .lang-toggle .active { color: var(--ink); border-bottom: 1px solid var(--ink); }
-  @media (max-width: 640px) {
-    nav { flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 22px; }
-    nav .nav-links a { margin-left: 0; margin-right: 16px; }
-  }
 
-  .hero { padding: 64px 56px 50px; display: flex; align-items: center; gap: 44px; }
-  @media (max-width: 640px) { .hero { padding: 40px 22px 34px; flex-direction: column-reverse; gap: 26px; } }
-  .hero-text { flex: 1; min-width: 0; }
-  .hero-photo { flex-shrink: 0; width: 170px; height: 170px; border-radius: 50%; overflow: hidden; border: 3px solid var(--paper-raised); box-shadow: 0 0 0 1px var(--line); }
-  .hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  @media (max-width: 640px) { .hero-photo { width: 130px; height: 130px; } }
+  /* Hero */
+  .hero { padding-top: clamp(40px, 7vw, 84px); padding-bottom: clamp(28px, 4vw, 44px); }
+  .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6.4vw, 72px); line-height: 1.05; letter-spacing: -0.012em; margin: 0 0 22px; max-width: 15ch; text-wrap: balance; }
+  .hero h1 { max-width: 20ch; }
+  .lede { font-size: clamp(18px, 2vw, 20.5px); line-height: 1.6; color: var(--soft); max-width: 46em; margin: 0 0 28px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin: 0; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; padding: 12px 22px; border-radius: 2px; font-weight: 500; font-size: 16px; }
+  .btn:hover { background: var(--ink); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn.ghost:hover { background: var(--accent); color: #fff; }
 
-  .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--accent); }
-  .hero h1 { font-family: var(--serif); font-weight: 600; font-size: 38px; line-height: 1.2; margin: 10px 0 0; max-width: 18ch; }
-  .hero .tagline { font-size: 16px; color: var(--ink-soft); max-width: 56ch; line-height: 1.6; margin-top: 16px; }
-  .hero .cta-row { margin-top: 26px; display: flex; gap: 14px; flex-wrap: wrap; }
-  .btn { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: 0.03em; padding: 11px 18px; text-decoration: none; border: 1px solid var(--ink); }
-  .btn-solid { background: var(--ink); color: var(--paper); }
-  .btn-solid:hover { background: var(--accent); border-color: var(--accent); }
-  .btn-outline { color: var(--ink); }
-  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  /* Photo band */
+  .photo { margin: 0 auto; padding-bottom: clamp(48px, 7vw, 88px); }
+  .photo img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 27%; border-radius: 2px; }
+  .photo figcaption { font-size: 13.5px; color: var(--soft); margin-top: 10px; }
+  @media (max-width: 640px) { .photo img { aspect-ratio: 4 / 3; object-position: 52% 40%; } }
 
-  hr.rule { border: none; border-top: 1px solid var(--line); margin: 0; }
+  /* Sections */
+  section { scroll-margin-top: 12px; }
+  .eyebrow { font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 12px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.6vw, 38px); line-height: 1.15; letter-spacing: -0.005em; margin: 0 0 14px; text-wrap: balance; }
+  h3 { font-family: var(--serif); font-weight: 500; font-size: 24px; line-height: 1.2; margin: 0 0 10px; }
+  .meta { color: var(--soft); font-size: 15.5px; margin: 0; }
+  .band { background: var(--band); }
+  .pad { padding-top: clamp(48px, 7vw, 84px); padding-bottom: clamp(48px, 7vw, 84px); }
+  p { margin: 0 0 16px; }
 
-  section.block { padding: 46px 56px; border-bottom: 1px solid var(--line); }
-  @media (max-width: 640px) { section.block { padding: 34px 22px; } }
-  section.block:last-of-type { border-bottom: none; }
-  h2.section-title { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--sage); text-transform: uppercase; margin: 0 0 18px; }
+  /* Now */
+  .two-col { display: grid; gap: 22px 64px; }
+  @media (min-width: 860px) { .two-col { grid-template-columns: 5fr 7fr; } }
+  .prose p:last-child { margin-bottom: 0; }
+  .inprogress { border-top: 1px solid var(--line); padding-top: clamp(28px, 4vw, 40px); }
+  h2.h-sm { font-size: clamp(22px, 2.4vw, 26px); line-height: 1.25; }
 
-  .about-text { font-size: 15px; line-height: 1.75; max-width: 65ch; }
-  .about-text p { margin: 0 0 16px; }
-  .about-text p:last-child { margin-bottom: 0; }
-  .about-text a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+  /* Research cards */
+  .cards { display: grid; gap: 22px; margin-top: 32px; }
+  @media (min-width: 860px) { .cards { grid-template-columns: 1fr 1fr; gap: 28px; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 28px 28px 30px; display: flex; flex-direction: column; }
+  .card .label { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); margin: 0 0 8px; font-weight: 500; }
+  .card .links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 4px 0 16px; padding: 0; list-style: none; color: var(--soft); font-size: 15px; }
+  .stats strong { color: var(--ink); font-family: var(--serif); font-size: 22px; font-weight: 500; margin-right: 6px; }
 
-  .project-card { background: var(--paper-raised); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 26px 28px; }
-  .project-card h3 { font-family: var(--serif); font-size: 21px; font-weight: 600; margin: 0 0 10px; }
-  .project-card p { font-size: 14.5px; line-height: 1.65; color: var(--ink-soft); margin: 0 0 16px; }
-  .project-stats { display: flex; gap: 26px; flex-wrap: wrap; margin-bottom: 18px; font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
-  .project-stats strong { color: var(--ink); display: block; font-size: 16px; }
+  /* Publications */
+  .head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 8px; }
+  .head-row h2 { margin-bottom: 0; }
+  .pubs { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .pubs li { display: grid; grid-template-columns: 7.6rem 1fr; gap: 4px 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .pubs .yr { color: var(--soft); font-size: 15px; padding-top: 2px; }
+  .pubs .t { font-family: var(--serif); font-size: 20px; line-height: 1.3; }
+  .pubs .t a { color: var(--ink); }
+  .pubs .t a:hover { color: var(--accent); }
+  .pubs .v { display: block; color: var(--soft); font-size: 15px; margin-top: 3px; }
+  .tag { display: inline-block; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; background: var(--band); color: var(--ink); padding: 1px 8px; border-radius: 2px; margin-left: 8px; vertical-align: middle; }
+  @media (max-width: 560px) { .pubs li { grid-template-columns: 1fr; } }
 
-  .pub-preview { border-top: 1px dotted var(--line); padding: 13px 0; font-size: 14.5px; }
-  .pub-preview:first-of-type { border-top: none; }
-  .pub-preview .py { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); margin-right: 10px; }
-  .pub-preview .pt { font-weight: 600; }
-  .pub-preview .pv { color: var(--ink-soft); font-style: italic; font-size: 13.5px; }
-  .see-all { display: inline-block; margin-top: 18px; font-family: var(--mono); font-size: 12.5px; color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+  /* About */
+  .about { display: grid; gap: 28px 56px; align-items: start; }
+  @media (min-width: 860px) { .about { grid-template-columns: 220px 1fr; } }
+  .portrait { width: 220px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 2px; }
+  @media (max-width: 859px) { .portrait { width: 128px; } }
 
-  .beyond-strip { font-size: 14.5px; line-height: 1.7; color: var(--ink-soft); max-width: 65ch; }
-  .beyond-strip strong { color: var(--ink); }
+  .beyond { max-width: 52em; }
+  .contact-row { display: flex; flex-wrap: wrap; gap: 18px 56px; margin-top: 8px; }
+  .contact-row dt { font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); font-weight: 500; }
+  .contact-row dd { margin: 2px 0 0; font-size: 18px; }
+  .contact-row div { margin: 0; }
 
-  .contact-row { display: flex; gap: 40px; flex-wrap: wrap; font-size: 14.5px; }
-  .contact-item .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; color: var(--sage); display: block; margin-bottom: 4px; }
-  .contact-item a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--ink-soft); }
-  .contact-item a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-
-  footer { padding: 24px 56px 40px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); }
-  @media (max-width: 640px) { footer { padding: 20px 22px 32px; } }
-
-  /* ---------- Current position ---------- */
-  .role-title { font-family: var(--serif); font-size: 21px; font-weight: 600; margin: 0 0 4px; line-height: 1.3; }
-  .role-meta { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 18px; }
-  .role-text { font-size: 15px; line-height: 1.75; max-width: 65ch; }
-  .role-text p { margin: 0 0 16px; }
-  .role-text p:last-child { margin-bottom: 0; }
-  .role-text a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--ink-soft); }
-  .role-text a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  footer { padding: 26px 0 44px; color: var(--soft); font-size: 14px; border-top: 1px solid var(--line); }
+  .field { margin: 24px 0 0; }
+  .field img { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 2px; }
+  .field figcaption { font-size: 13.5px; color: var(--soft); margin-top: 10px; }
 </style>
 </head>
 <body>
-<div class="page">
+<a class="skip" href="#main">Zum Inhalt springen</a>
 
-  <nav>
-    <a class="nav-name" href="index-de.html">WILLIAM BLAKEMORE LYON</a>
-    <div class="nav-links">
-      <a href="#about">Über mich</a>
-      <a href="#position">Position</a>
-      <a href="#project">Datenbank-Tool</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="name" href="index-de.html">William Blakemore Lyon</a>
+    <nav aria-label="Hauptnavigation">
+      <a href="#now">Aktuell</a>
+      <a href="#research">Forschung</a>
       <a href="publications.html">Publikationen</a>
+      <a href="#about">Über mich</a>
       <a href="#contact">Kontakt</a>
-      <span class="lang-toggle"><a href="index.html">EN</a> | <a href="index-de.html" class="active">DE</a></span>
-    </div>
-  </nav>
-
-  <div class="hero">
-    <div class="hero-text">
-      <div class="kicker">HISTORIKER · DIGITAL HUMANIST</div>
-      <h1>Geschichte, die über das Archiv hinausreicht.</h1>
-      <p class="tagline">Ich erforsche Arbeit, Migration und Konsum im kolonialen und postkolonialen Afrika — von Genozid und Zwangsarbeit in Namibia bis zu Ernährung und Kochkultur in Ghana und Westafrika — und entwickle digitale Werkzeuge, die diese Forschung mit Nachkommen, Studierenden, Historiker*innen und der breiten Öffentlichkeit teilen.</p>
-      <div class="cta-row">
-        <a class="btn btn-solid" href="#project">Namibian Worker Database erkunden →</a>
-        <a class="btn btn-outline" href="publications.html">Publikationen ansehen</a>
-      </div>
-    </div>
-    <div class="hero-photo">
-      <img src="assets/portrait.jpg" alt="Porträt von William Blakemore Lyon">
+    </nav>
+    <div class="lang" aria-label="Sprache">
+      <a href="index.html" lang="en">EN</a><span aria-hidden="true">/</span><a href="index-de.html" aria-current="true">DE</a>
     </div>
   </div>
+</header>
 
-  <hr class="rule">
+<main id="main">
 
-  <section class="block" id="about">
-    <h2 class="section-title">Über mich</h2>
-    <div class="about-text">
-      <p>Im Mittelpunkt meiner Arbeit stehen die Arbeit und der Alltag breiter Bevölkerungsschichten. Im Fall Namibias bedeutet das, den Lebensweg und die Arbeit von Migranten in der Kolonialzeit anhand von Quellen wie Nachlassakten und Fotografien nachzuzeichnen. Mit Blick auf Ghana und Westafrika liegt der Schwerpunkt auf der Ernährung und den kulinarischen Entscheidungen postkolonialer Stadtbevölkerungen, die durch die Globalisierung wirtschaftlicher und politischer Strukturen geprägt wurden.</p>
-      <p>Ich habe meine Promotion in Afrikawissenschaften an der Humboldt-Universität zu Berlin mit magna cum laude abgeschlossen. Hieraus wurde mein erstes Buch: <em>Forged in Genocide: Migrant Workers Shaping Colonial Capitalism in Namibia, 1890–1925</em> (De Gruyter, Open Access). Es zeichnet die frühe Geschichte des kolonialen Kapitalismus in Namibia nach, mit besonderem Fokus auf jene Migranten, die während der deutschen und frühen südafrikanischen Kolonialherrschaft zu zentralen Akteuren lokaler Ökonomien wurden.</p>
-      <p>Mein Interesse an <strong>digitalen Methoden und Open Access</strong> als historischer Praxis begann bereits während meiner Promotion: mit dem Aufbau der frei zugänglichen Namibian Worker Database, die vor allem auf kolonialen Nachlassakten beruht, mit der Vermittlung von Power BI an Historiker*innen mit begrenzten institutionellen Ressourcen und mit der Leitung von <a href="https://southernafricanperspectives.wordpress.com/" target="_blank" rel="noopener">Southern African Perspectives</a>, einem fortlaufenden öffentlichen Forschungsprojekt mit Studierenden. Seitdem ist es weiter gewachsen durch die Mitentwicklung einer KI-gestützten Forschungsdatenbank während eines Postdocs an der Universität Zürich und, zuletzt, den Aufbau eines dialogbasierten Recherchetools, damit die Namibian Worker Database von allen erkundet werden kann - nicht nur von jenen, die im Lesen kolonialer Archive geschult sind.</p>
-    </div>
+  <section class="wrap hero">
+    <h1>Afrikahistoriker und Digital Humanist</h1>
+    <p class="lede">Ich bin akademischer Mitarbeiter im Projekt „From Archives to Action“ an der Universität Freiburg und entwickle dort Module der Digital Humanities für die Philologische Fakultät. Zuvor habe ich zu Arbeit und Migration im kolonialen Namibia geforscht; mein Buch und die öffentlich zugängliche Namibian Worker Database sind aus dieser Arbeit hervorgegangen.</p>
+    <p class="actions">
+      <a class="btn" href="#now">Aktuelle Arbeit</a>
+      <a class="btn ghost" href="#research">Frühere Forschung</a>
+    </p>
   </section>
 
-  <section class="block" id="position">
-    <h2 class="section-title">Aktuelle Position</h2>
-    <h3 class="role-title">Akademischer Mitarbeiter, „From Archives to Action“</h3>
-    <div class="role-meta">Universität Freiburg · seit Oktober 2026</div>
-    <div class="role-text">
-      <p>Seit Oktober 2026 arbeite ich im Projekt „From Archives to Action“ an der Philologischen Fakultät der Universität Freiburg, angesiedelt am Slavischen Seminar und am Digital Humanities Lab von Prof. Dr. Achim Rabus. Das Projekt ist Teil von <a href="https://uni-freiburg.de/en/the-university-of-freiburg-has-been-awarded-funding-for-the-innovative-knowledge-transfer-project-communihub/" target="_blank" rel="noopener">CommUniHub</a>, dem Transferprojekt der Universität, das Lehre und Forschung mit Partnern in der Region wie Archiven und Museen zusammenbringt.</p>
-      <p>Meine Hauptaufgabe ist die Entwicklung neuer Module für das Zertifikat „Digital Humanities“ der Fakultät, mit einem Schwerpunkt darauf, wie universitäre Lehre mit Archiven, Museen und anderen Partnern außerhalb der Universität zusammenarbeiten kann. Daneben unterstütze ich das laufende Zertifikatsprogramm, evaluiere die neuen Formate und dokumentiere sie als Open Educational Resources (OER). Besonders interessieren mich Lehrformate, in denen Studierende eigene KI-gestützte Arbeitsabläufe aufbauen und steuern (von der Handschriftenerkennung bis zu Karten und Netzwerkanalysen), während das kritische Urteil und die Quellenkritik bei ihnen bleiben.</p>
-    </div>
-  </section>
+  <figure class="wrap photo">
+    <img src="images/namibia-tree-2400.jpg" srcset="images/namibia-tree-1200.jpg 1200w, images/namibia-tree-2400.jpg 2400w" sizes="(min-width: 1216px) 1120px, 100vw" width="2400" height="1350" fetchpriority="high" decoding="async" alt="Ein kahler, abgestorbener Kameldornbaum auf einer hellen Lehmpfanne vor orangefarbenen Sanddünen unter tiefblauem Himmel">
+    <figcaption>Deadvlei, Namibia. Foto: William Blakemore Lyon.</figcaption>
+  </figure>
 
-  <section class="block" id="project">
-    <h2 class="section-title">Ausgewähltes Projekt</h2>
-    <div class="project-card">
-      <h3>Namibian Worker Database — Research Assistant</h3>
-      <div class="project-stats">
-        <div><strong>1.153</strong>Archivdatensätze</div>
-        <div><strong>28</strong>erfasste Ethnien</div>
-        <div><strong>1892–1925</strong>abgedeckter Zeitraum</div>
+  <section id="now" class="band pad">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">Aktuell</p>
+        <h2>Akademischer Mitarbeiter, „From Archives to Action“</h2>
+        <p class="meta">Universität Freiburg · seit Oktober 2026</p>
       </div>
-      <p>Ein interaktives Tool, aufgebaut auf der Archivdatenbank, die auch <em>Forged in Genocide</em> zugrunde liegt. Stellen Sie eine Frage in einfacher Sprache — zu einer Person, einer Mine, einer Todesursache oder einem Muster im Archiv — und erhalten Sie eine Antwort, die direkt im bereinigten Datensatz verankert und mit der Originalakte belegt ist.</p>
-      <a class="btn btn-solid" href="namibian_worker_assistant.html">Tool ausprobieren →</a>
-      <a class="btn btn-outline" href="design-principles-de.html" style="margin-left:10px;">Wie es funktioniert</a>
-    </div>
-  </section>
-
-  <section class="block">
-    <h2 class="section-title">Ausgewählte Publikationen</h2>
-    <div class="pub-preview">
-      <span class="py">2024</span><span class="pt">Forged in Genocide: Migrant Workers Shaping Colonial Capitalism in Namibia, 1890–1925</span><br>
-      <span class="pv">De Gruyter Oldenbourg — Open Access</span>
-    </div>
-    <div class="pub-preview">
-      <span class="py">2019</span><span class="pt">Microsoft Power BI Desktop: A Free and User-Friendly Software Programme for Data Visualisations in the Social Sciences</span><br>
-      <span class="pv">Historia: Journal of the Historical Association of South Africa</span>
-    </div>
-    <div class="pub-preview">
-      <span class="py">—</span><span class="pt">Leveraging Open Source LLMs for Historical Databases of Agricultural Science Research</span>
-      <span style="display:inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.03em; background: var(--accent-soft); color: var(--ink); padding: 1px 7px; margin-left: 8px; vertical-align: middle;">IN BEGUTACHTUNG</span><br>
-      <span class="pv">Journal of Digital History (Koautor)</span>
-    </div>
-    <div class="pub-preview">
-      <span class="py">2024</span><span class="pt">Namibian Worker Database</span><br>
-      <span class="pv">edoc-Server, Humboldt-Universität zu Berlin · DOI: 10.18452/28347</span>
-    </div>
-    <a class="see-all" href="publications.html">Alle Publikationen &amp; Vorträge (Englisch) →</a>
-  </section>
-
-  <section class="block">
-    <h2 class="section-title">Jenseits der Akademie</h2>
-    <p class="beyond-strip">Für <em>Pilates Returns to Life</em> (2026), Jeff Mizushimas Dokumentarfilm über Joseph Pilates, war ich als historischer Berater tätig und trete darin als Historiker für das Deutschland des 19. Jahrhunderts und die Biergeschichte auf. Ich arbeite außerdem mit zeitgenössischen namibischen Künstler*innen zusammen — zuletzt schrieb ich einen Textbeitrag zu <strong>Tuli Mekondjo — Ongopolo Foroman: Phase I</strong> (Villa Romana Collection, Archive Books Berlin), gemeinsam mit Elena Agudio und dem Dichter Prince Marenga. Dieser Text wird zudem bei der <strong>Sharjah Biennale 17 (2027)</strong> gezeigt, kuratiert von Paula Nascimento. <a class="see-all" style="margin-top:0;" href="publications.html">Mehr auf der Publikationsseite (Englisch) →</a></p>
-  </section>
-
-  <section class="block" id="contact" style="border-bottom:none;">
-    <h2 class="section-title">Kontakt</h2>
-    <div class="contact-row">
-      <div class="contact-item">
-        <span class="label">E-MAIL</span>
-        <a href="mailto:wmblyon@me.com">wmblyon@me.com</a>
-      </div>
-      <div class="contact-item">
-        <span class="label">STANDORT</span>
-        Freiburg im Breisgau, Deutschland
+      <div class="prose">
+        <p>Das Projekt ist am Slavischen Seminar und am Digital Humanities Lab von Prof. Dr. Achim Rabus angesiedelt und Teil von <a href="https://uni-freiburg.de/en/the-university-of-freiburg-has-been-awarded-funding-for-the-innovative-knowledge-transfer-project-communihub/" target="_blank" rel="noopener">CommUniHub</a>, dem Transferprojekt der Universität, das Lehre und Forschung mit Partnern in der Region wie Archiven und Museen zusammenbringt.</p>
+        <p>Meine Hauptaufgabe ist die Entwicklung neuer Module für das Zertifikat „Digital Humanities“ der Fakultät, mit einem Schwerpunkt darauf, wie universitäre Lehre mit Archiven, Museen und anderen Partnern außerhalb der Universität zusammenarbeiten kann. Besonders interessieren mich Lehrformate, in denen Studierende eigene KI-gestützte Arbeitsabläufe aufbauen und steuern, von der Handschriftenerkennung bis zu Karten und Netzwerkanalysen, während das kritische Urteil und die Quellenkritik bei ihnen bleiben.</p>
       </div>
     </div>
   </section>
 
-  <footer>© 2026 William Blakemore Lyon</footer>
+  <section id="research" class="wrap pad" style="padding-bottom: clamp(36px, 5vw, 56px);">
+    <p class="eyebrow">Frühere Forschung</p>
+    <h2>Arbeit und Migration im kolonialen Namibia</h2>
+    <div class="cards">
+      <article class="card">
+        <p class="label">Buch · 2024 · Open Access</p>
+        <h3><em>Forged in Genocide</em></h3>
+        <p>Arbeitsmigranten und der koloniale Kapitalismus in Namibia, 1890–1925. Das Buch zeichnet die frühe Geschichte des kolonialen Kapitalismus in Namibia nach, mit besonderem Fokus auf jene Migranten, die während der deutschen und frühen südafrikanischen Kolonialherrschaft zu zentralen Akteuren lokaler Ökonomien wurden.</p>
+        <div class="links"><a href="https://www.degruyter.com/document/isbn/9783111374659/html" target="_blank" rel="noopener">Buch lesen →</a></div>
+      </article>
+      <article class="card">
+        <p class="label">Digitales Werkzeug</p>
+        <h3>Namibian Worker Database</h3>
+        <ul class="stats">
+          <li><strong>1.153</strong>Archivdatensätze</li>
+          <li><strong>28</strong>Ethnien</li>
+          <li><strong>1892–1925</strong></li>
+        </ul>
+        <p>Stellen Sie eine Frage in einfacher Sprache — zu einer Person, einer Mine, einer Todesursache oder einem Muster im Archiv — und erhalten Sie eine Antwort, die im bereinigten Datensatz verankert und mit der Originalakte belegt ist.</p>
+        <div class="links"><a href="namibian_worker_assistant.html">Tool ausprobieren →</a><a href="design-principles-de.html">Wie es funktioniert</a></div>
+      </article>
+    </div>
+  </section>
 
-</div>
+  <section class="wrap" style="padding-bottom: clamp(48px, 7vw, 84px);" aria-labelledby="rice-title">
+    <div class="inprogress two-col">
+      <div>
+        <p class="eyebrow">In Arbeit</p>
+        <h2 id="rice-title" class="h-sm">Reis und Konsument*innen in Ghana und Westafrika</h2>
+        <p class="meta">Universität Zürich, 2023–2025</p>
+        <figure class="field"><img src="images/kumasi-interview-2024.jpg" width="1400" height="840" loading="lazy" alt="Ein Forscher nimmt auf seinem Telefon ein Interview auf, während eine Frau Notizen macht und ein älterer Mann spricht; alle sitzen auf einer Veranda"><figcaption>Interview mit Faith Anderson Agbolosoo (rechts) in Kumasi, Ghana, 2024, mit Dr. Beatrice Offeibea Awuku (Mitte).</figcaption></figure>
+      </div>
+      <div class="prose">
+        <p>Ich schreibe darüber, wie Ghana zu einer reisessenden Nation wurde, und stelle dabei die Konsumpräferenzen zwischen 1972 und 2001 in den Mittelpunkt. Teile dieser Forschung habe ich an der Universität Bern und online beim IHR Food History Seminar in London vorgestellt. Von 2023 bis 2025 war ich Postdoc am Historischen Seminar der Universität Zürich, im SNF-Projekt <em>Rice Knowledge and Practices between Pacific Asia and West Africa</em>, wo ich an einer KI-gestützten Datenbank zur Reiswissenschaft mitgearbeitet habe.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-bottom: clamp(48px, 7vw, 84px);">
+    <div class="head-row">
+      <h2>Ausgewählte Publikationen</h2>
+      <a href="publications.html">Alle Publikationen und Vorträge (Englisch) →</a>
+    </div>
+    <ul class="pubs">
+      <li>
+        <span class="yr">2024</span>
+        <span class="t"><a href="https://www.degruyter.com/document/isbn/9783111374659/html" target="_blank" rel="noopener"><em>Forged in Genocide</em>: Migrant Workers Shaping Colonial Capitalism in Namibia, 1890–1925</a><span class="v">De Gruyter Oldenbourg — Open Access</span></span>
+      </li>
+      <li>
+        <span class="yr">2019</span>
+        <span class="t"><a href="https://upjournals.up.ac.za/index.php/historia/article/view/800" target="_blank" rel="noopener">Microsoft Power BI Desktop: A Free and User-Friendly Software Programme for Data Visualisations in the Social Sciences</a><span class="v"><em>Historia: Journal of the Historical Association of South Africa</em></span></span>
+      </li>
+      <li>
+        <span class="yr">In Begutachtung</span>
+        <span class="t">Leveraging Open Source LLMs for Historical Databases of Agricultural Science Research<span class="v"><em>Journal of Digital History</em> (Koautor)</span></span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="about" class="band pad">
+    <div class="wrap about">
+      <img class="portrait" src="assets/portrait.jpg" width="560" height="560" loading="lazy" alt="Porträt von William Blakemore Lyon">
+      <div class="prose">
+        <p class="eyebrow">Über mich</p>
+        <p>Im Mittelpunkt meiner Arbeit stehen die Arbeit und der Alltag breiter Bevölkerungsschichten. Im Fall Namibias bedeutet das, die Lebenswege von Migranten der Kolonialzeit anhand von Quellen wie Nachlassakten und Fotografien nachzuzeichnen. Mit Blick auf Ghana und Westafrika liegt der Schwerpunkt auf der Ernährung und den kulinarischen Entscheidungen postkolonialer Stadtbevölkerungen, insbesondere bei Reis, die von der Globalisierung wirtschaftlicher und politischer Strukturen geprägt wurden.</p>
+        <p>Ich wurde in Afrikawissenschaften an der Humboldt-Universität zu Berlin promoviert (<em>magna cum laude</em>); aus der Dissertation wurde mein erstes Buch. Digitale Methoden und Open Access gehören seither zu meiner Praxis: Ich habe die öffentlich zugängliche Namibian Worker Database aufgebaut, Historiker*innen mit begrenzten institutionellen Ressourcen Power BI vermittelt, leite mit Studierenden das fortlaufende öffentliche Forschungsprojekt <a href="https://southernafricanperspectives.wordpress.com/" target="_blank" rel="noopener">Southern African Perspectives</a> und habe während eines Postdocs an der Universität Zürich eine LLM-gestützte Forschungsdatenbank mitentwickelt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap pad">
+    <h2>Jenseits der Akademie</h2>
+    <p class="beyond">Für <em>Pilates Returns to Life</em> (2026), Jeff Mizushimas Dokumentarfilm über Joseph Pilates, war ich als historischer Berater tätig und trete darin als Historiker für das Deutschland des 19. Jahrhunderts und die Biergeschichte auf. Ich arbeite außerdem mit zeitgenössischen namibischen Künstler*innen zusammen — zuletzt schrieb ich einen Textbeitrag zu <strong>Tuli Mekondjo — Ongopolo Foroman: Phase I</strong> (Villa Romana Collection, Archive Books Berlin), gemeinsam mit Elena Agudio und dem Dichter Prince Marenga. Dieser Text wird zudem bei der <strong>Sharjah Biennale 17 (2027)</strong> gezeigt, kuratiert von Paula Nascimento. <a href="publications.html">Mehr auf der Publikationsseite (Englisch) →</a></p>
+  </section>
+
+  <section id="contact" class="band pad">
+    <div class="wrap">
+      <h2>Kontakt</h2>
+      <dl class="contact-row">
+        <div><dt>E-Mail</dt><dd><a href="mailto:contact@williamblakemorelyon.com">contact@williamblakemorelyon.com</a></dd></div>
+        <div><dt>Standort</dt><dd>Freiburg im Breisgau, Deutschland</dd></div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 William Blakemore Lyon</div>
+</footer>
+
 </body>
 </html>
